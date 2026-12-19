@@ -1,61 +1,112 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="styles/style.css">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#130f22" />
+    <title>Snake</title>
+    <link rel="icon" href="icons/snake.svg" />
+    <link rel="stylesheet" href="styles/style.css" />
     <script type="module" src="scripts/logic.js"></script>
-</head>
-
-<body class="backgroundColor">
-    <canvas id="gameCanvas"></canvas>
-    <div id="scoresOverlay">
-        <span class="score"></span> / <span class="highScore"></span>
-    </div>
-    <button id="pauseGame">
-        Pause
-    </button>
-    <div id="menuOverlay" class="afterReset backgroundColor">
-        <div id="menuContainer">
-            <div class="menu">
-                <h1 hidden class="gameOver">Game Over</h1>
-                <hr hidden class="gameOver">
-                <label for="theme">Theme</label>
-                <select id="theme">
-                    <!-- Options will be added here with JavaScript -->
-                </select>
-                <label for="backgroundColor">Background</label>
-                <input type="color" id="backgroundColor">
-                <hr>
-                <label for="snakeColor">Color</label>
-                <input type="color" id="snakeColor">
-                <label for="snakePattern">Pattern</label>
-                <select id="snakePattern">
-                    <!-- Options will be added here with JavaScript -->>
-                </select>
-                <hr>
-                <label for="snakeSpeed">Difficulty</label>
-                <select id="snakeSpeed">
-                    <!-- Options will be added here with JavaScript -->
-                </select>
-                <label for="highscore">Highscore</label>
-                <label id="highscore" class="highScore"></label>
-                <button id="startGame">Start Game</button>
-            </div>
-            <div id="preview" class="menu">
-                <p>Preview</p>
-                <hr>
-                <div class="backgroundColor">
-                    <div class="snakeColor">
-                        <div class="snakePattern"></div>
-                    </div>
-                </div>
-            </div>
+  </head>
+  <body>
+    <main aria-label="Snake">
+      <header>
+        <div class="stat">
+          <canvas data-item="apple" aria-hidden="true"></canvas><span>Score <b id="score">000</b></span>
         </div>
-    </div>
-</body>
+        <div class="stat">
+          <canvas data-item="crown" aria-hidden="true"></canvas><span>Best <b id="best">000</b></span>
+        </div>
+        <div class="tools">
+          <button id="sound" aria-label="Sound" title="Sound (M)" aria-pressed="true"></button>
+          <button id="help" aria-label="How to play" title="How to play">?</button>
+          <button id="settings" aria-label="Settings" title="Settings"></button>
+          <button id="pause" hidden aria-label="Pause" title="Pause (Space)"></button>
+        </div>
+      </header>
+      <section id="screen" aria-label="Game board">
+        <canvas
+          id="board"
+          width="960"
+          height="720"
+          aria-label="Snake. Use arrow keys, WASD or swipe to steer."
+        ></canvas>
+        <button class="primary" id="play"><span aria-hidden="true">▶</span> Play</button>
+        <div id="panel" hidden>
+          <strong id="result"></strong>
+          <div id="summary"></div>
+          <div class="actions">
+            <button id="home" aria-label="Back to title" title="Back to title"></button>
+            <button class="primary" id="again"></button>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <button id="options"><span id="modeName"></span><span id="speedName"></span></button>
+        <div id="instructions"></div>
+        <button id="review" hidden aria-label="Rewind last moves"></button>
+        <div id="timeline" hidden>
+          <label for="seek" id="steps">Last moves</label>
+          <input id="seek" type="range" min="0" value="0" />
+          <button id="try">Try from here</button>
+          <button id="done">Done</button>
+        </div>
+      </footer>
+      <nav aria-label="Direction pad">
+        <button data-dir="left" aria-label="Left"></button>
+        <button data-dir="up" aria-label="Up"></button>
+        <button data-dir="down" aria-label="Down"></button>
+        <button data-dir="right" aria-label="Right"></button>
+      </nav>
+      <div id="status" class="sr" role="status"></div>
+    </main>
 
+    <dialog id="preferences" aria-labelledby="preferencesTitle">
+      <form method="dialog">
+        <h2 id="preferencesTitle">Settings</h2>
+        <label>Mode
+          <select id="mode">
+            <option>Arcade</option>
+            <option>Classic</option>
+          </select>
+        </label>
+        <small id="modeHint"></small>
+        <label>Speed <select id="speed"></select></label>
+        <small id="speedHint"></small>
+        <div class="palette">
+          <label for="skin">Snake</label>
+          <select id="skin"></select>
+          <input type="color" id="snakeColor" aria-label="Custom snake color" value="#56df8f" />
+          <label for="theme">Board</label>
+          <select id="theme"></select>
+          <input type="color" id="boardColor" aria-label="Custom board color" value="#241d3b" />
+        </div>
+        <canvas id="sample" width="300" height="60" aria-label="Board and snake preview"></canvas>
+        <label>Stripes <input id="stripes" type="checkbox" /></label>
+        <label>Reduced motion <input id="reduced" type="checkbox" /></label>
+        <label>Direction pad <input id="pad" type="checkbox" /></label>
+        <small id="legacy"></small>
+        <button class="primary">Done</button>
+      </form>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <form method="dialog">
+        <h2 id="guideTitle">How to play</h2>
+        <p>
+          Eat apples to grow. Fill the board to win. Avoid the walls and your body. You can enter the tail
+          cell as it moves away. A gold band means the tail stays put next turn.
+        </p>
+        <p>
+          Turn with arrows, WASD or swipes. Queue two turns for tight corners. Pause with Space or Escape.
+        </p>
+        <div id="legend"></div>
+        <small>
+          Classic has apples only. Arcade adds timed pickups. Each mode and speed has its own record. After a
+          crash, rewind to try another route in unranked practice.
+        </small>
+        <button class="primary">Got it</button>
+      </form>
+    </dialog>
+  </body>
 </html>
