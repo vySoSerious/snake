@@ -2,110 +2,93 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#130f22" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101112" />
     <title>Snake</title>
-    <link rel="icon" href="icons/snake.svg" />
-    <link rel="stylesheet" href="styles/style.css" />
-    <script type="module" src="scripts/logic.js"></script>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="screen.css" />
+    <script type="module" src="play.js"></script>
   </head>
   <body>
-    <main aria-label="Snake">
+    <main>
       <header>
-        <div class="stat">
-          <canvas data-item="apple" aria-hidden="true"></canvas><span>Score <b id="score">000</b></span>
+        <h1><i aria-hidden="true"></i><span>Snake</span></h1>
+        <div class="scores">
+          <div>Score <b id="points">0</b></div>
+          <div>Best <b id="best">0</b></div>
         </div>
-        <div class="stat">
-          <canvas data-item="crown" aria-hidden="true"></canvas><span>Best <b id="best">000</b></span>
-        </div>
-        <div class="tools">
-          <button id="sound" aria-label="Sound" title="Sound (M)" aria-pressed="true"></button>
-          <button id="help" aria-label="How to play" title="How to play">?</button>
-          <button id="settings" aria-label="Settings" title="Settings"></button>
-          <button id="pause" hidden aria-label="Pause" title="Pause (Space)"></button>
-        </div>
+        <nav aria-label="Game">
+          <button id="sound" aria-label="Sound" title="Sound (M)" aria-pressed="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9h4l5-4v14l-5-4H3z" />
+              <path class="on" d="M16 9q3 3 0 6m3-9q5.5 6 0 12" />
+              <path class="off" d="m16 10 5 5m0-5-5 5" />
+            </svg>
+          </button>
+          <button id="settings" aria-label="Settings" title="Settings">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h10m5 0h3M3 17h3m5 0h10" />
+              <circle cx="15.5" cy="7" r="2.5" />
+              <circle cx="8.5" cy="17" r="2.5" />
+            </svg>
+          </button>
+          <button id="pause" aria-label="Pause" title="Pause (Space)" disabled>
+            <svg viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="3.5" /></svg>
+          </button>
+        </nav>
       </header>
-      <section id="screen" aria-label="Game board">
-        <canvas
-          id="board"
-          width="960"
-          height="720"
-          aria-label="Snake. Use arrow keys, WASD or swipe to steer."
-        ></canvas>
-        <button class="primary" id="play"><span aria-hidden="true">▶</span> Play</button>
-        <div id="panel" hidden>
-          <strong id="result"></strong>
-          <div id="summary"></div>
-          <div class="actions">
-            <button id="home" aria-label="Back to title" title="Back to title"></button>
-            <button class="primary" id="again"></button>
-          </div>
+      <div id="space">
+        <div id="arena">
+          <canvas aria-label="Snake board. Eat fruit and avoid the walls and your body."></canvas>
+          <button id="begin" aria-label="Start game">
+            <span class="keys" aria-hidden="true"
+              ><kbd data-dir="2">←</kbd><kbd data-dir="3">↑</kbd><kbd data-dir="1">↓</kbd
+              ><kbd data-dir="0">→</kbd></span
+            >
+            <span id="hint">Press an arrow to start</span>
+          </button>
+          <section id="card" hidden>
+            <h2 id="heading"></h2>
+            <p id="reason"></p>
+            <button id="again" class="primary"></button>
+            <button id="change"></button>
+          </section>
         </div>
-      </section>
-      <footer>
-        <button id="options"><span id="modeName"></span><span id="speedName"></span></button>
-        <div id="instructions"></div>
-        <button id="review" hidden aria-label="Rewind last moves"></button>
-        <div id="timeline" hidden>
-          <label for="seek" id="steps">Last moves</label>
-          <input id="seek" type="range" min="0" value="0" />
-          <button id="try">Try from here</button>
-          <button id="done">Done</button>
-        </div>
-      </footer>
-      <nav aria-label="Direction pad">
-        <button data-dir="left" aria-label="Left"></button>
-        <button data-dir="up" aria-label="Up"></button>
-        <button data-dir="down" aria-label="Down"></button>
-        <button data-dir="right" aria-label="Right"></button>
-      </nav>
-      <div id="status" class="sr" role="status"></div>
+      </div>
+      <div id="pad" hidden>
+        <button data-turn="2" aria-label="Left">←</button>
+        <button data-turn="3" aria-label="Up">↑</button>
+        <button data-turn="1" aria-label="Down">↓</button>
+        <button data-turn="0" aria-label="Right">→</button>
+      </div>
+      <output aria-live="polite"></output>
     </main>
 
-    <dialog id="preferences" aria-labelledby="preferencesTitle">
+    <dialog aria-labelledby="label">
       <form method="dialog">
-        <h2 id="preferencesTitle">Settings</h2>
-        <label>Mode
-          <select id="mode">
-            <option>Arcade</option>
-            <option>Classic</option>
-          </select>
-        </label>
-        <small id="modeHint"></small>
-        <label>Speed <select id="speed"></select></label>
-        <small id="speedHint"></small>
-        <div class="palette">
-          <label for="skin">Snake</label>
-          <select id="skin"></select>
-          <input type="color" id="snakeColor" aria-label="Custom snake color" value="#56df8f" />
-          <label for="theme">Board</label>
-          <select id="theme"></select>
-          <input type="color" id="boardColor" aria-label="Custom board color" value="#241d3b" />
+        <div class="title">
+          <h2 id="label">Settings</h2>
+          <button type="button" aria-label="Cancel" id="cancel">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></svg>
+          </button>
         </div>
-        <canvas id="sample" width="300" height="60" aria-label="Board and snake preview"></canvas>
-        <label>Stripes <input id="stripes" type="checkbox" /></label>
-        <label>Reduced motion <input id="reduced" type="checkbox" /></label>
-        <label>Direction pad <input id="pad" type="checkbox" /></label>
-        <small id="legacy"></small>
-        <button class="primary">Done</button>
-      </form>
-    </dialog>
-    <dialog id="guide" aria-labelledby="guideTitle">
-      <form method="dialog">
-        <h2 id="guideTitle">How to play</h2>
-        <p>
-          Eat apples to grow. Fill the board to win. Avoid the walls and your body. You can enter the tail
-          cell as it moves away. A gold band means the tail stays put next turn.
-        </p>
-        <p>
-          Turn with arrows, WASD or swipes. Queue two turns for tight corners. Pause with Space or Escape.
-        </p>
-        <div id="legend"></div>
-        <small>
-          Classic has apples only. Arcade adds timed pickups. Each mode and speed has its own record. After a
-          crash, rewind to try another route in unranked practice.
-        </small>
-        <button class="primary">Got it</button>
+        <fieldset>
+          <legend>Game</legend>
+          <div id="modes" class="choices"></div>
+          <p id="rules"></p>
+        </fieldset>
+        <fieldset>
+          <legend>Speed</legend>
+          <div id="speeds" class="choices"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Color</legend>
+          <div id="colors"></div>
+        </fieldset>
+        <label>Direction buttons <input type="checkbox" name="buttons" /></label>
+        <label>Reduce effects <input type="checkbox" name="reduced" /></label>
+        <p id="notice"></p>
+        <button id="apply" class="primary">Done</button>
       </form>
     </dialog>
   </body>
